@@ -1,0 +1,125 @@
+@page
+@model LibraryManagement.Pages.Livres.IndexModel
+@{
+    ViewData["Title"] = "Livres";
+}
+
+<div class="row">
+    <div class="col-lg-5">
+        <div class="form-section">
+            <h2 class="h4">Créer / Mettre à jour un livre</h2>
+            @if (TempData["StatusMessage"] is string message)
+            {
+                <div class="alert alert-success">@message</div>
+            }
+            <form method="post" asp-page-handler="Save">
+                <input type="hidden" asp-for="Input.Id" />
+                <div class="mb-3">
+                    <label asp-for="Input.Titre" class="form-label"></label>
+                    <input asp-for="Input.Titre" class="form-control" />
+                    <span asp-validation-for="Input.Titre" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Auteur" class="form-label"></label>
+                    <input asp-for="Input.Auteur" class="form-control" />
+                    <span asp-validation-for="Input.Auteur" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.ISBN" class="form-label"></label>
+                    <input asp-for="Input.ISBN" class="form-control" />
+                    <span asp-validation-for="Input.ISBN" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <label asp-for="Input.AnneePublication" class="form-label"></label>
+                        <input asp-for="Input.AnneePublication" class="form-control" />
+                        <span asp-validation-for="Input.AnneePublication" class="text-danger"></span>
+                    </div>
+                    <div class="col d-flex align-items-center">
+                        <div class="form-check mt-4">
+                            <input asp-for="Input.EstEmprunte" class="form-check-input" />
+                            <label asp-for="Input.EstEmprunte" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <button type="button" class="btn btn-link" id="resetLivre">Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <h2 class="h4">Liste des livres</h2>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Titre</th>
+                    <th>Auteur</th>
+                    <th>ISBN</th>
+                    <th>Année</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var livre in Model.Livres)
+            {
+                <tr>
+                    <td>@livre.Id</td>
+                    <td>@livre.Titre</td>
+                    <td>@livre.Auteur</td>
+                    <td>@livre.ISBN</td>
+                    <td>@livre.AnneePublication</td>
+                    <td>
+                        @if (livre.EstEmprunte)
+                        {
+                            <span class="badge bg-warning text-dark">Emprunté</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Disponible</span>
+                        }
+                    </td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary js-edit-livre"
+                                data-id="@livre.Id"
+                                data-titre="@livre.Titre"
+                                data-auteur="@livre.Auteur"
+                                data-isbn="@livre.ISBN"
+                                data-annee="@livre.AnneePublication"
+                                data-emprunte="@livre.EstEmprunte">
+                            Modifier
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.js-edit-livre').on('click', function () {
+                const button = $(this);
+                $('#Input_Id').val(button.data('id'));
+                $('#Input_Titre').val(button.data('titre'));
+                $('#Input_Auteur').val(button.data('auteur'));
+                $('#Input_ISBN').val(button.data('isbn'));
+                $('#Input_AnneePublication').val(button.data('annee'));
+                $('#Input_EstEmprunte').prop('checked', button.data('emprunte'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            $('#resetLivre').on('click', function () {
+                $('#Input_Id').val('');
+                $('#Input_Titre, #Input_Auteur, #Input_ISBN, #Input_AnneePublication').val('');
+                $('#Input_EstEmprunte').prop('checked', false);
+            });
+        });
+    </script>
+}

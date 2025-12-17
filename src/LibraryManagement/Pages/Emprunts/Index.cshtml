@@ -1,0 +1,131 @@
+@page
+@model LibraryManagement.Pages.Emprunts.IndexModel
+@{
+    ViewData["Title"] = "Emprunts";
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="form-section">
+            <h2 class="h4">Nouvel emprunt</h2>
+            @if (TempData["StatusMessage"] is string message)
+            {
+                <div class="alert alert-info">@message</div>
+            }
+            <form method="post" asp-page-handler="Create">
+                <div class="mb-3">
+                    <label asp-for="NewLoan.LivreId" class="form-label"></label>
+                    <select asp-for="NewLoan.LivreId" class="form-select">
+                        <option value="">-- Sélectionner --</option>
+                        @foreach (var livre in Model.Livres)
+                        {
+                            <option value="@livre.Id">@livre.Titre (@livre.Auteur)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="NewLoan.LivreId" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="NewLoan.ClientId" class="form-label"></label>
+                    <select asp-for="NewLoan.ClientId" class="form-select">
+                        <option value="">-- Sélectionner --</option>
+                        @foreach (var client in Model.Clients)
+                        {
+                            <option value="@client.Id">@client.Prenom @client.Nom</option>
+                        }
+                    </select>
+                    <span asp-validation-for="NewLoan.ClientId" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <label asp-for="NewLoan.DateRetrait" class="form-label"></label>
+                        <input asp-for="NewLoan.DateRetrait" class="form-control" type="date" />
+                        <span asp-validation-for="NewLoan.DateRetrait" class="text-danger"></span>
+                    </div>
+                    <div class="col">
+                        <label asp-for="NewLoan.DateRetourPrevue" class="form-label"></label>
+                        <input asp-for="NewLoan.DateRetourPrevue" class="form-control" type="date" />
+                        <span asp-validation-for="NewLoan.DateRetourPrevue" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button class="btn btn-primary" type="submit">Créer l'emprunt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="form-section">
+            <h2 class="h4">Retour d'un livre</h2>
+            <form method="post" asp-page-handler="Return">
+                <div class="mb-3">
+                    <label asp-for="RetourForm.EmpruntId" class="form-label"></label>
+                    <input asp-for="RetourForm.EmpruntId" class="form-control" />
+                    <span asp-validation-for="RetourForm.EmpruntId" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="RetourForm.DateRetourReelle" class="form-label"></label>
+                    <input asp-for="RetourForm.DateRetourReelle" class="form-control" type="date" />
+                    <span asp-validation-for="RetourForm.DateRetourReelle" class="text-danger"></span>
+                </div>
+                <button class="btn btn-success" type="submit">Enregistrer le retour</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h3 class="h5">Emprunts en cours</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Livre</th>
+                <th>Client</th>
+                <th>Retrait</th>
+                <th>Retour prévu</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (!Model.EmpruntsActifs.Any())
+        {
+            <tr>
+                <td colspan="6" class="text-center">Aucun emprunt en cours.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var emprunt in Model.EmpruntsActifs)
+            {
+                <tr>
+                    <td>@emprunt.Id</td>
+                    <td>@emprunt.LivreTitre</td>
+                    <td>@emprunt.ClientNomComplet</td>
+                    <td>@emprunt.DateRetrait.ToShortDateString()</td>
+                    <td>@emprunt.DateRetourPrevue.ToShortDateString()</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary js-fill-return"
+                                type="button"
+                                data-id="@emprunt.Id">
+                            Pré-remplir retour
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.js-fill-return').on('click', function () {
+                const id = $(this).data('id');
+                $('#RetourForm_EmpruntId').val(id);
+                $('#RetourForm_DateRetourReelle').focus();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+}

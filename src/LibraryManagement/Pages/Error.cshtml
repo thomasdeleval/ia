@@ -1,0 +1,8 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Erreur";
+}
+
+<h1 class="text-danger">Une erreur s'est produite.</h1>
+<p>Référence : @Model.RequestId</p>

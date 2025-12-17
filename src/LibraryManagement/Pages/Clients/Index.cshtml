@@ -1,0 +1,108 @@
+@page
+@model LibraryManagement.Pages.Clients.IndexModel
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<div class="row">
+    <div class="col-lg-5">
+        <div class="form-section">
+            <h2 class="h4">Créer / Mettre à jour un client</h2>
+            @if (TempData["StatusMessage"] is string message)
+            {
+                <div class="alert alert-success">@message</div>
+            }
+            <form method="post" asp-page-handler="Save">
+                <input type="hidden" asp-for="Input.Id" />
+                <div class="mb-3">
+                    <label asp-for="Input.Nom" class="form-label"></label>
+                    <input asp-for="Input.Nom" class="form-control" />
+                    <span asp-validation-for="Input.Nom" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Prenom" class="form-label"></label>
+                    <input asp-for="Input.Prenom" class="form-control" />
+                    <span asp-validation-for="Input.Prenom" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Adresse" class="form-label"></label>
+                    <input asp-for="Input.Adresse" class="form-control" />
+                    <span asp-validation-for="Input.Adresse" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Email" class="form-label"></label>
+                    <input asp-for="Input.Email" class="form-control" />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Telephone" class="form-label"></label>
+                    <input asp-for="Input.Telephone" class="form-control" />
+                    <span asp-validation-for="Input.Telephone" class="text-danger"></span>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <button type="button" class="btn btn-link" id="resetClient">Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <h2 class="h4">Liste des clients</h2>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Identité</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var client in Model.Clients)
+            {
+                <tr>
+                    <td>@client.Id</td>
+                    <td>@client.Prenom @client.Nom<br /><small>@client.Adresse</small></td>
+                    <td>@client.Email</td>
+                    <td>@client.Telephone</td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary js-edit-client"
+                                data-id="@client.Id"
+                                data-nom="@client.Nom"
+                                data-prenom="@client.Prenom"
+                                data-adresse="@client.Adresse"
+                                data-email="@client.Email"
+                                data-phone="@client.Telephone">
+                            Modifier
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.js-edit-client').on('click', function () {
+                const button = $(this);
+                $('#Input_Id').val(button.data('id'));
+                $('#Input_Nom').val(button.data('nom'));
+                $('#Input_Prenom').val(button.data('prenom'));
+                $('#Input_Adresse').val(button.data('adresse'));
+                $('#Input_Email').val(button.data('email'));
+                $('#Input_Telephone').val(button.data('phone'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            $('#resetClient').on('click', function () {
+                $('#Input_Id').val('');
+                $('#Input_Nom, #Input_Prenom, #Input_Adresse, #Input_Email, #Input_Telephone').val('');
+            });
+        });
+    </script>
+}

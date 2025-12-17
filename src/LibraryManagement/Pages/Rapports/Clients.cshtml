@@ -1,0 +1,94 @@
+@page
+@model LibraryManagement.Pages.Rapports.ClientsModel
+@{
+    ViewData["Title"] = "Rapport Client";
+}
+
+<div class="form-section">
+    <h2 class="h4">Sélectionner un client</h2>
+    <select id="clientSelect" class="form-select">
+        <option value="">-- Choisir un client --</option>
+        @foreach (var client in Model.Clients)
+        {
+            <option value="@client.Id">@client.Prenom @client.Nom</option>
+        }
+    </select>
+</div>
+
+<div id="reportZone" class="d-none">
+    <div class="row">
+        <div class="col-md-6">
+            <h3 class="h5">Emprunts en cours</h3>
+            <table class="table table-sm" id="loansTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Livre</th>
+                        <th>Retrait</th>
+                        <th>Retour prévu</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <h3 class="h5">Livres en retard</h3>
+            <table class="table table-sm table-danger" id="lateTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Livre</th>
+                        <th>Jours de retard</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="mt-3">
+        <div class="alert alert-secondary" id="summaryBox"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function renderRows(tableSelector, rows, renderer) {
+            const table = $(tableSelector);
+            const body = table.find('tbody');
+            const columnCount = table.find('thead th').length;
+            body.empty();
+            if (!rows || rows.length === 0) {
+                body.append(`<tr><td colspan="${columnCount}" class="text-center">Aucune donnée</td></tr>`);
+                return;
+            }
+            rows.forEach(function (row) {
+                body.append(renderer(row));
+            });
+        }
+
+        $('#clientSelect').on('change', function () {
+            const clientId = $(this).val();
+            if (!clientId) {
+                $('#reportZone').addClass('d-none');
+                return;
+            }
+
+            $.getJSON('?handler=Report&clientId=' + clientId)
+                .done(function (data) {
+                    $('#reportZone').removeClass('d-none');
+                    renderRows('#loansTable', data?.empruntsEnCours, function (row) {
+                        return `<tr><td>${row.empruntId}</td><td>${row.livreTitre}</td><td>${new Date(row.dateRetrait).toLocaleDateString()}</td><td>${new Date(row.dateRetourPrevue).toLocaleDateString()}</td></tr>`;
+                    });
+                    renderRows('#lateTable', data?.livresEnRetard, function (row) {
+                        const jours = row.joursRetard ?? 0;
+                        return `<tr><td>${row.empruntId}</td><td>${row.livreTitre}</td><td>${jours}</td></tr>`;
+                    });
+                    const summary = data?.summary;
+                    $('#summaryBox').text(`Dernière visite : ${summary?.derniereVisite ? new Date(summary.derniereVisite).toLocaleDateString() : 'N/A'} | Emprunts actifs : ${summary?.livresActifs ?? 0}`);
+                })
+                .fail(function () {
+                    alert('Impossible de charger le rapport client.');
+                });
+        });
+    </script>
+}

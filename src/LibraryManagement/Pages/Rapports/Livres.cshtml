@@ -1,0 +1,75 @@
+@page
+@model LibraryManagement.Pages.Rapports.LivresModel
+@{
+    ViewData["Title"] = "Statut Livre";
+}
+
+<div class="form-section">
+    <h2 class="h4">Consulter un livre</h2>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label for="livreSelect" class="form-label">Livre</label>
+            <select id="livreSelect" class="form-select">
+                <option value="">-- Choisir --</option>
+                @foreach (var livre in Model.Livres)
+                {
+                    <option value="@livre.Id">@livre.Titre (@livre.Auteur)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button id="refreshLivre" class="btn btn-primary" type="button">Afficher</button>
+        </div>
+    </div>
+</div>
+
+<div id="livreStatus" class="d-none mt-4">
+    <h3 class="h5">Résultat</h3>
+    <div class="card">
+        <div class="card-body">
+            <p><strong>Titre :</strong> <span data-field="titre"></span></p>
+            <p><strong>Statut :</strong> <span data-field="statut"></span></p>
+            <div id="borrowDetails" class="d-none">
+                <p><strong>Client :</strong> <span data-field="client"></span></p>
+                <p><strong>Retour prévu :</strong> <span data-field="retour"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function displayStatus(data) {
+            if (!data) {
+                $('#livreStatus').addClass('d-none');
+                return;
+            }
+            $('#livreStatus').removeClass('d-none');
+            $('[data-field="titre"]').text(`${data.titre ?? ''} (#${data.livreId ?? ''})`);
+            $('[data-field="statut"]').text(data.estEmprunte ? 'Emprunté' : 'Disponible');
+            if (data.estEmprunte) {
+                $('#borrowDetails').removeClass('d-none');
+                const fullName = `${data.clientPrenom ?? ''} ${data.clientNom ?? ''}`.trim();
+                $('[data-field="client"]').text(fullName || 'Inconnu');
+                $('[data-field="retour"]').text(data.dateRetourPrevue ? new Date(data.dateRetourPrevue).toLocaleDateString() : 'N/A');
+            } else {
+                $('#borrowDetails').addClass('d-none');
+            }
+        }
+
+        function loadStatus() {
+            const livreId = $('#livreSelect').val();
+            if (!livreId) {
+                alert('Sélectionnez un livre.');
+                return;
+            }
+            $.getJSON('?handler=Statut&livreId=' + livreId)
+                .done(displayStatus)
+                .fail(function () {
+                    alert('Impossible de récupérer le statut du livre.');
+                });
+        }
+
+        $('#refreshLivre').on('click', loadStatus);
+    </script>
+}
